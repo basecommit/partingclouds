@@ -130,6 +130,16 @@ def cmd_serve(library: Path, host: str, port: int, *, open_browser: bool, switch
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.library is None and args.command != "probe":
+        # Never create a fresh, empty library in place of one on an unplugged drive.
+        missing = config.missing_remembered_library()
+        if missing is not None:
+            if args.command in (None, "start", "serve"):
+                if not config.wait_for_library(missing):
+                    return 1
+            else:
+                print(config.missing_library_message(missing, waiting=False))
+                return 1
     library = config.resolve_library(args.library)
     if args.command in (None, "start"):
         # With --library, this run uses that folder and the setup page can't change it.

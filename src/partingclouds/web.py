@@ -374,14 +374,14 @@ def serve(library: Path, host: str = "127.0.0.1", port: int = 8765, *,
               "Another program may be using it; try --port 8766.")
         return 1
 
-    stop_warming = threading.Event()
-    _start_preview_warmup(state, stop_warming)
-
     print("PartingClouds is running.")
     print(f"  Viewer:            {url}/")
     print(f"  Set up and sync:   {url}/bridge")
     print(f"  Saving to:         {state.library}")
     print("Keep this window open while you sync or browse. Press Ctrl-C to stop.")
+    # Started after the lines above, so its messages don't land in the middle of them.
+    stop_warming = threading.Event()
+    _start_preview_warmup(state, stop_warming)
     if open_page is not None:
         threading.Timer(0.5, webbrowser.open, args=(url + open_page,)).start()
     try:

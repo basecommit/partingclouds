@@ -44,6 +44,50 @@ class ConfigTest(unittest.TestCase):
         (existing / "library.db").write_bytes(b"")
         self.assertEqual(config.library_for_chosen_folder(existing), existing.resolve())
 
+    def test_unplugged_library_is_waited_for_not_replaced(self):
+        drive = Path(self.tmp.name) / "Volumes" / "Drive" / "PartingClouds"
+        config.remember_library(drive)
+        self.assertEqual(config.missing_remembered_library(), drive)
+
+        said, naps = [], []
+
+        def plug_in(_seconds):  # the drive comes back during the second wait
+            naps.append(_seconds)
+            if len(naps) == 2:
+                drive.mkdir(parents=True)
+                (drive / "library.db").write_bytes(b"")
+
+        self.assertTrue(config.wait_for_library(drive, sleep=plug_in, echo=said.append))
+        self.assertEqual(len(naps), 2)
+        self.assertIn("can't find your library folder", said[0])
+        self.assertIn(str(drive), said[0])
+        self.assertIn("external drive or other storage, plug it in now", said[0])
+        self.assertIsNone(config.missing_remembered_library())
+
+    def test_ctrl_c_while_waiting_stops_cleanly(self):
+        drive = Path(self.tmp.name) / "gone"
+
+        def interrupted(_seconds):
+            raise KeyboardInterrupt
+
+        said = []
+        self.assertFalse(config.wait_for_library(drive, sleep=interrupted, echo=said.append))
+        self.assertFalse(drive.exists(), "nothing is created in place of the missing folder")
+
+    def test_commands_that_cannot_wait_explain_and_stop(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        from partingclouds import cli
+
+        drive = Path(self.tmp.name) / "unplugged"
+        config.remember_library(drive)
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(cli.main(["list"]), 1)
+        self.assertIn("plug it in now", out.getvalue())
+        self.assertFalse(drive.exists())
+
     def test_broken_config_is_ignored(self):
         config.config_path().parent.mkdir(parents=True)
         config.config_path().write_text("{not json")

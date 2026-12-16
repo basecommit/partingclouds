@@ -62,6 +62,50 @@ def resolve_library(cli_value: Path | None) -> Path:
     return chosen.expanduser().resolve()
 
 
+def missing_remembered_library() -> Path | None:
+    """The saved library folder, if it holds no library right now (say, its drive is unplugged)."""
+    remembered = library_from_config()
+    if remembered is None:
+        return None
+    remembered = remembered.expanduser()
+    return None if (remembered / "library.db").is_file() else remembered
+
+
+def missing_library_message(folder: Path, *, waiting: bool) -> str:
+    lines = [
+        "PartingClouds can't find your library folder:",
+        f"    {folder}",
+        "",
+        "If you saved your photos to an external drive or other storage, plug it in now.",
+    ]
+    if waiting:
+        lines += [
+            "PartingClouds will carry on by itself as soon as the folder is back.",
+            "",
+            "To use a different folder instead, press Ctrl-C and run:",
+        ]
+    else:
+        lines += ["Then run this again. To use a different folder instead, run:"]
+    lines.append('    partingclouds --library "/path/to/folder"')
+    return "\n".join(lines)
+
+
+def wait_for_library(folder: Path, *, poll_seconds: float = 2.0, sleep=None, echo=print) -> bool:
+    """Wait until the library folder is back. False if the person pressed Ctrl-C."""
+    import time
+
+    sleep = sleep or time.sleep
+    echo(missing_library_message(folder, waiting=True))
+    try:
+        while not (folder / "library.db").is_file():
+            sleep(poll_seconds)
+    except KeyboardInterrupt:
+        echo("\nStopped. Nothing was changed.")
+        return False
+    echo(f"Found it. Opening {folder}")
+    return True
+
+
 def remember_library(library: Path) -> None:
     data = load()
     data["library"] = str(library)
