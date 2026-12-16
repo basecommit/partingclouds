@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="partingclouds-token" content="{{TOKEN}}">
+  <meta name="partingclouds-bridge" content="{{BRIDGE}}">
+  <title>PartingClouds · sync from iCloud</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/bridge.css">
+</head>
+<body class="bridge">
+  <header class="topbar">
+    <h1>PartingClouds</h1>
+    <span class="muted-inline">Sync from iCloud</span>
+    <a class="topbar-link" href="/" target="_blank" rel="noopener">Open viewer</a>
+  </header>
+
+  <main class="bridge-main">
+    <section id="install" hidden>
+      <h2>Save your iCloud shared albums</h2>
+      <p class="lead">A one-time setup, then one click whenever you want to save new photos and comments.</p>
+      <p id="update-banner" class="banner" hidden><strong>PartingClouds was updated.</strong> Do step 3 again to replace your bookmark with the new one.</p>
+
+      <ol class="guide">
+        <li id="step-folder" hidden>
+          <h3>Choose where to save</h3>
+          <p>Your photos, videos and comments are saved in:</p>
+          <p class="path-row"><code id="library-path"></code></p>
+          <p class="actions">
+            <button id="choose-folder" class="secondary" type="button" hidden>Choose a different folder…</button>
+          </p>
+          <details id="type-folder"><summary>Type a folder path instead</summary>
+            <form id="folder-form" class="inline-form">
+              <input id="folder-input" type="text" placeholder="/Volumes/MyDrive/Family photos" autocomplete="off">
+              <button class="secondary" type="submit">Save</button>
+            </form>
+          </details>
+          <p id="folder-status" class="note" hidden></p>
+          <p class="note">An external drive works well. PartingClouds makes a <strong>PartingClouds</strong> folder inside the one you choose.</p>
+        </li>
+
+        <li>
+          <h3>Show your bookmarks bar</h3>
+          <p>Press <kbd id="bar-keys">⌘ Shift B</kbd>. <span id="bar-hint">A bar appears below the address bar. If it was already showing, pressing this hides it, so press it again.</span></p>
+        </li>
+
+        <li>
+          <h3>Add the PartingClouds button to that bar</h3>
+          <p>Drag this button up onto your bookmarks bar:</p>
+          <p class="drag-row"><a id="bookmarklet" class="bookmarklet" href="#" draggable="true">☁︎ PartingClouds sync</a></p>
+          <details id="no-drag"><summary>Can't drag it?</summary>
+            <ol class="substeps">
+              <li>Bookmark this page (<kbd id="bookmark-keys">⌘ D</kbd>) and save it to your bookmarks bar.</li>
+              <li>Right-click that new bookmark and choose <strong>Edit</strong>.</li>
+              <li>Name it <strong>PartingClouds sync</strong>. Then copy the text below and paste it into the address (URL) box, replacing what's there.</li>
+            </ol>
+            <div class="copy-row">
+              <input id="bookmarklet-code" type="text" readonly aria-label="Bookmark address">
+              <button id="copy-code" class="primary" type="button">Copy</button>
+            </div>
+          </details>
+        </li>
+
+        <li>
+          <h3>Open iCloud and click the button</h3>
+          <p>Open <a href="https://www.icloud.com/photos/" target="_blank" rel="noopener">icloud.com/photos</a> and sign in, the same way you normally would. Then click <strong>PartingClouds sync</strong> on your bookmarks bar.</p>
+          <p class="note" id="popup-hint">If nothing opens, your browser blocked the pop-up. Allow pop-ups for icloud.com (look for a small icon at the right of the address bar), then click the button again.</p>
+        </li>
+
+        <li>
+          <h3>Press Start</h3>
+          <p>A PartingClouds window opens. Press <strong>Start</strong> and leave both windows open until it says it has finished. The first time can take hours for big albums, and that's normal. <span id="awake-note" hidden>Your Mac stays awake by itself while it syncs.</span></p>
+          <p>When it's done, <a href="/" target="_blank" rel="noopener">open your library</a>.</p>
+        </li>
+      </ol>
+
+      <details class="about"><summary>Is this safe?</summary>
+        <p>You sign in to Apple yourself, on Apple's own page. PartingClouds never sees your Apple ID, password or codes. The button only <em>reads</em> your shared albums: it can't post, delete or change anything. Everything is saved on this computer, and nothing is sent anywhere else.</p>
+      </details>
+      <p class="muted small">This button works with PartingClouds at <code id="origin"></code>. Keep PartingClouds running while you sync.</p>
+    </section>
+
+    <section id="receiver" hidden>
+      <h2>Sync from iCloud</h2>
+      <div id="setup">
+        <label class="field">Only albums whose name contains
+          <input id="filter" type="text" placeholder="leave empty for all albums" autocomplete="off">
+        </label>
+        <label class="check"><input id="full" type="checkbox"> Re-check albums that look unchanged</label>
+        <button id="start" class="primary">Start</button>
+        <p class="muted">Apple takes about a minute to list your albums before anything else happens.</p>
+      </div>
+      <div id="status" class="status" hidden></div>
+      <ul id="albums-done" class="results"></ul>
+      <details id="log-wrap" open><summary>Activity</summary><ul id="log" class="log"></ul></details>
+    </section>
+
+    <section id="disabled" hidden>
+      <h2>Bridge unavailable</h2>
+      <p>This copy of PartingClouds was started without the sync bridge. Close it, start PartingClouds again, and reload this page.</p>
+    </section>
+  </main>
+  <script src="/static/bridge-page.js"></script>
+</body>
+</html>

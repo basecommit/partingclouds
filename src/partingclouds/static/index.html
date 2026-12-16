@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PartingClouds</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>PartingClouds</h1>
+    <input id="search" type="search" placeholder="Search captions, contributors and comments">
+  </header>
+  <div class="layout">
+    <nav id="albums" aria-label="Albums"></nav>
+    <main>
+      <div id="album-meta"></div>
+      <div id="grid"></div>
+    </main>
+  </div>
+  <dialog id="viewer">
+    <button id="close" class="icon" aria-label="Close">×</button>
+    <button id="prev" class="icon nav" aria-label="Previous">‹</button>
+    <button id="next" class="icon nav" aria-label="Next">›</button>
+    <div class="viewer-body">
+      <div id="media"></div>
+      <aside id="details"></aside>
+    </div>
+  </dialog>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+.bridge-main { max-width: 720px; margin: 0 auto; padding: 22px; }
+.bridge-main h2 { margin-top: 0; }
+.muted-inline { color: var(--muted); }
+.topbar-link { margin-left: auto; }
+.steps li { margin: 0 0 14px; }
+.bookmarklet {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: grab;
+}
+textarea {
+  width: 100%;
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.field { display: block; margin-bottom: 10px; }
+.field input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.check { display: block; margin-bottom: 14px; }
+.primary {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.primary:disabled { opacity: 0.5; cursor: default; }
+.status {
+  margin: 16px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.status.error { border-color: var(--warn); color: var(--warn); }
+.status.done { border-color: #2e9e5b; }
+.results { list-style: none; padding: 0; }
+.results li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.results .partial { color: var(--warn); }
+.log { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 260px; overflow: auto; list-style: none; padding-left: 0; }
+.log li { margin: 2px 0; }
+
+/* --- guided setup ------------------------------------------------------------ */
+.lead { font-size: 1.05rem; color: var(--muted); margin-top: -6px; }
+.small { font-size: 0.85rem; }
+.banner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--warn);
+  color: var(--warn);
+  background: var(--panel);
+}
+.guide { list-style: none; counter-reset: step; padding: 0; margin: 22px 0; }
+.guide > li {
+  counter-increment: step;
+  position: relative;
+  margin: 0 0 14px;
+  padding: 16px 18px 12px 64px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.guide > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 18px;
+  top: 15px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.guide h3 { margin: 4px 0 8px; font-size: 1.05rem; }
+.guide p { margin: 0 0 10px; }
+.substeps { padding-left: 20px; margin: 10px 0; }
+.substeps li { margin-bottom: 6px; }
+.path-row code {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  word-break: break-all;
+}
+.secondary {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.secondary:disabled { opacity: 0.5; cursor: default; }
+.inline-form, .copy-row { display: flex; gap: 8px; margin: 8px 0; }
+.inline-form input, .copy-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.copy-row .primary { min-width: 86px; }
+.note { color: var(--muted); font-size: 0.9rem; }
+.note.ok { color: #2e9e5b; }
+.note.error { color: var(--warn); }
+.drag-row { margin: 12px 0; }
+.drag-row .bookmarklet { margin-left: 0; font-size: 1.05rem; padding: 8px 18px; }
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--bg);
+  font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+details > summary { cursor: pointer; color: var(--accent); }
+.about { margin: 18px 0 10px; }

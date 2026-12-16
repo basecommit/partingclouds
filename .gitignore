@@ -1,0 +1,42 @@
+# Libraries hold personal photos, comments and names: never commit one.
+library/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Probe and capture output holds signed download URLs and share tokens.
+probe*.json
+*.har
+capture*/
+
+# In-flight downloads
+*.part
+tmp/
+
+# Media that strays outside a library
+*.heic
+*.HEIC
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.jpg
+*.JPG
+*.jpeg
+*.png
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
