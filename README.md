@@ -1,5 +1,7 @@
 # PartingClouds
 
+[![Tests](https://github.com/basecommit/partingclouds/actions/workflows/tests.yml/badge.svg)](https://github.com/basecommit/partingclouds/actions/workflows/tests.yml)
+
 **Take your memories back from the cloud.** PartingClouds keeps a local, queryable copy of your shared cloud albums, comments and likes included, on a drive you own, before a company decides to delete them.
 
 MVP scope: **iCloud shared albums** (Apple Photos → Shared Albums). The core is written so other services can be added as adapters later.
