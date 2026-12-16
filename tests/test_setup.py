@@ -88,6 +88,23 @@ class ConfigTest(unittest.TestCase):
         self.assertIn("plug it in now", out.getvalue())
         self.assertFalse(drive.exists())
 
+    def test_plain_sync_skips_albums_saved_through_the_bookmark(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        from partingclouds import cli
+        from partingclouds.providers import icloud_account as ica
+
+        library = Path(self.tmp.name) / "lib"
+        conn = db.connect(library)
+        db.upsert_source(conn, ica.PROVIDER_NAME, "G1", "Family", ica.ALBUM_URL)
+        conn.commit()
+        conn.close()
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(cli.main(["--library", str(library), "sync"]), 0)
+        self.assertIn("Skipping 1 album(s) saved through the iCloud bookmark", out.getvalue())
+
     def test_broken_config_is_ignored(self):
         config.config_path().parent.mkdir(parents=True)
         config.config_path().write_text("{not json")

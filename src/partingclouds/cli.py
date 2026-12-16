@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from . import __version__, config, db
-from .providers import provider_by_name, provider_for_ref
+from .providers import ProviderError, provider_by_name, provider_for_ref
 from .sync import sync_album
 
 
@@ -47,8 +47,19 @@ def cmd_sync(library: Path, refs: list[str]) -> int:
                 provider = provider_for_ref(ref)
                 targets.append((provider, provider.normalize_ref(ref)))
         else:
+            bookmark_only = 0
             for row in db.list_sources(conn):
-                targets.append((provider_by_name(row["provider"]), row["external_id"]))
+                try:
+                    provider = provider_by_name(row["provider"])
+                except ProviderError:
+                    bookmark_only += 1  # saved through the browser bridge; no command-line sync
+                    continue
+                targets.append((provider, row["external_id"]))
+            if bookmark_only:
+                print(f"Skipping {bookmark_only} album(s) saved through the iCloud bookmark: "
+                      "to update those, click the bookmark again.")
+                if not targets:
+                    return 0
         if not targets:
             print("No albums in the library yet. Pass a share URL, e.g. "
                   "partingclouds sync https://www.icloud.com/sharedalbum/#<token>")
