@@ -1,6 +1,7 @@
 # PartingClouds
 
 [![Tests](https://github.com/basecommit/partingclouds/actions/workflows/tests.yml/badge.svg)](https://github.com/basecommit/partingclouds/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Take your memories back from the cloud.** PartingClouds keeps a local, queryable copy of your shared cloud albums, comments and likes included, on a drive you own, before a company decides to delete them.
 
