@@ -13,6 +13,11 @@ license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/basecommit/partingclouds"
+Source = "https://github.com/basecommit/partingclouds"
+Issues = "https://github.com/basecommit/partingclouds/issues"
+
 [project.scripts]
 partingclouds = "partingclouds.cli:main"
 parting = "partingclouds.cli:main"
