@@ -64,31 +64,34 @@ How it works and why it is safe to run:
 Requires Python 3.10+. No third-party dependencies.
 
 ```bash
-pipx install partingclouds        # once it's published; until then, from your clone: pipx install .
-partingclouds                     # starts PartingClouds and opens it in your browser
+pipx install partingclouds
+partingclouds
 ```
+
+The first line installs PartingClouds. Until it's published on PyPI, run `pipx install .` from your clone instead. The second line starts PartingClouds and opens it in your browser.
 
 Running `partingclouds` (or the short alias `parting`) again while it's already running just opens the browser. The setup page appears until something has been saved, and the viewer after that.
 
-Other commands:
+### Other commands
 
-```bash
-cd partingclouds                                                                  # your clone
-python3 -m partingclouds serve                                                    # same, without opening a browser
-python3 -m partingclouds list
-# public-link path:
-python3 -m partingclouds sync 'https://www.icloud.com/sharedalbum/#B0xxxxxxxx'   # first sync
-python3 -m partingclouds sync                                                     # re-sync public-link albums
-python3 -m partingclouds probe 'https://www.icloud.com/sharedalbum/#B0xxxxxxxx'  # check field mapping first
-```
+| Command | What it does |
+| --- | --- |
+| `partingclouds` | Starts PartingClouds and opens it in your browser. |
+| `partingclouds serve` | Starts PartingClouds without opening a browser. |
+| `partingclouds list` | Lists the albums in your library, with item and comment counts and when each was last synced. |
+| `partingclouds sync LINK` | Saves one album from its public link, without signing in. Only works for albums with Public Website turned on, and public links don't include comments or likes. |
+| `partingclouds sync` | Updates every album you saved from a public link. Albums saved through the iCloud bookmark are skipped: click the bookmark again to update those. |
+| `partingclouds probe LINK` | Checks what a public link returns before your first sync, without downloading anything. See below. |
+
+Add `--library PATH` before the command to use a different library folder for that run, for example `partingclouds --library ~/Photos/Family list`.
+
+Running from a clone without installing? Use `python3 -m partingclouds` in place of `partingclouds`, from the repository folder with `PYTHONPATH=src` set.
 
 ### Verifying a public link
 
 Run `probe` before your first public-link `sync`. It makes two read-only requests, downloads no media, and prints a shape report: which fields the adapter expects are present, which are absent, and which unmapped fields appear. Absent alternate names (such as `guid` vs `commentGuid`) are normal. Check that `photoGuid`, `derivatives`, `checksum`, `fileSize`, and the comment text field are present.
 
 Add `--out probe.json` to keep the full raw response. That file contains signed download URLs and the share token. It is written with mode 600, and it shouldn't be shared.
-
-The examples use `python3 -m partingclouds`, which only works after `pip install -e .` (see below) or with `PYTHONPATH=src`. After the venv install, `.venv/bin/partingclouds` is the same command.
 
 The library goes in the folder chosen on the setup page. Until one is chosen, it's `~/Pictures/PartingClouds`. `--library PATH` overrides that for one run, and the setup page then can't change it. The choice is stored in `~/Library/Application Support/PartingClouds/config.json` on macOS, `%APPDATA%\PartingClouds` on Windows, or `~/.config/partingclouds` elsewhere.
 
