@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "partingclouds"
-version = "0.1.0"
+version = "0.1.1"
 description = "Pull shared cloud albums, comments and all, into a local library you own."
 readme = "README.md"
 authors = [{ name = "BaseCommit LLC" }]
