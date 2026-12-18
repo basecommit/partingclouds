@@ -34,6 +34,25 @@ class RefNormalizationTest(unittest.TestCase):
             ICloudSharedAlbumProvider.normalize_ref("https://www.icloud.com/sharedalbum/")
         self.assertFalse(ICloudSharedAlbumProvider.accepts("https://example.com/photos"))
 
+    def test_link_without_scheme_is_accepted(self):
+        ref = "www.icloud.com/sharedalbum/#B0abc123XYZ"
+        self.assertTrue(ICloudSharedAlbumProvider.accepts(ref))
+        self.assertEqual(ICloudSharedAlbumProvider.normalize_ref(ref), "B0abc123XYZ")
+
+    def test_lookalike_links_are_rejected(self):
+        for ref in (
+            "https://evil.example/icloud.com/sharedalbum/#B0abc123XYZ",
+            "https://icloud.com.evil.example/sharedalbum/#B0abc123XYZ",
+            "https://evilicloud.com/sharedalbum/#B0abc123XYZ",
+            "https://www.icloud.com@evil.example/sharedalbum/#B0abc123XYZ",
+            "ftp://www.icloud.com/sharedalbum/#B0abc123XYZ",
+            "https://www.icloud.com/photos/#B0abc123XYZ",
+        ):
+            with self.subTest(ref=ref):
+                self.assertFalse(ICloudSharedAlbumProvider.accepts(ref))
+                with self.assertRaises(ProviderError):
+                    ICloudSharedAlbumProvider.normalize_ref(ref)
+
 
 class FetchAlbumTest(unittest.TestCase):
     def test_parses_album_assets_and_comments(self):
@@ -88,6 +107,17 @@ class FetchAlbumTest(unittest.TestCase):
             "p45-sharedstreams.icloud.com",
             "p45-sharedstreams.icloud.com",
         ])
+
+    def test_redirect_away_from_icloud_is_refused(self):
+        for target in ("evil.example", "p45-sharedstreams.icloud.com.evil.example", "x/../evil.example"):
+            with self.subTest(target=target):
+                transport = FakeTransport({
+                    ("p01-sharedstreams.icloud.com", "webstream"): (330, {}, {"X-Apple-MMe-Host": target}),
+                })
+                with self.assertRaises(ProviderError):
+                    ICloudSharedAlbumProvider(transport).fetch_album("B0abc123")
+                hosts_used = [url.split("/")[2] for url, _ in transport.calls]
+                self.assertEqual(hosts_used, ["p01-sharedstreams.icloud.com"])
 
     def test_http_error_raises_instead_of_returning_partial_album(self):
         transport = FakeTransport({

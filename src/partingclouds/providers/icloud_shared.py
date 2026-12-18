@@ -31,6 +31,30 @@ TOKEN_RE = re.compile(r"[A-Za-z0-9_-]+")  # newer tokens contain '-' (e.g. D2…
 VIDEO_SUFFIXES = {".mov", ".mp4", ".m4v"}
 
 
+HOSTNAME_RE = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
+
+
+def _is_icloud_host(host: str | None) -> bool:
+    host = (host or "").lower()
+    return HOSTNAME_RE.fullmatch(host) is not None and (host == "icloud.com" or host.endswith(".icloud.com"))
+
+
+def _looks_like_url(ref: str) -> bool:
+    return "://" in ref or "/" in ref
+
+
+def _share_link(ref: str):
+    """The parsed link if ref is an icloud.com shared album link (scheme optional), else None."""
+    if not _looks_like_url(ref):
+        return None
+    link = urlparse(ref if "://" in ref else f"https://{ref}")
+    if link.scheme not in ("http", "https") or not _is_icloud_host(link.hostname):
+        return None
+    if "sharedalbum" not in link.path.split("/"):
+        return None
+    return link
+
+
 class ICloudSharedAlbumProvider(Provider):
     name = "icloud_shared"
     default_host = "p01-sharedstreams.icloud.com"
@@ -41,14 +65,20 @@ class ICloudSharedAlbumProvider(Provider):
     @classmethod
     def accepts(cls, ref: str) -> bool:
         ref = ref.strip()
-        return "icloud.com/sharedalbum" in ref or (ref.startswith("B0") and TOKEN_RE.fullmatch(ref) is not None)
+        return _share_link(ref) is not None or (ref.startswith("B0") and TOKEN_RE.fullmatch(ref) is not None)
         # raw tokens without a URL are accepted only in the B0 form, to avoid guessing on other strings
 
     @classmethod
     def normalize_ref(cls, ref: str) -> str:
         ref = ref.strip()
         # Share links look like https://www.icloud.com/sharedalbum/#B0AbCdEf; the token is the fragment.
-        token = urlparse(ref).fragment if ("://" in ref or "icloud.com" in ref) else ref
+        if _looks_like_url(ref):
+            link = _share_link(ref)
+            if link is None:
+                raise ProviderError(f"not an iCloud shared album link: {ref!r}")
+            token = link.fragment
+        else:
+            token = ref
         token = token.lstrip("#")
         if not TOKEN_RE.fullmatch(token or ""):
             raise ProviderError(f"could not find an iCloud share token in {ref!r}")
@@ -131,7 +161,10 @@ class ICloudSharedAlbumProvider(Provider):
                 new_host = data.get("X-Apple-MMe-Host") or headers.get("x-apple-mme-host")
                 if not new_host:
                     raise ProviderError(f"{op}: host redirect without a target host")
-                host = str(new_host).split(":")[0]
+                host = str(new_host).split(":")[0].lower()
+                if not _is_icloud_host(host):
+                    # The share token is the album's only secret: never send it anywhere but Apple.
+                    raise ProviderError(f"{op}: refusing to follow a redirect to {host!r}, which is not icloud.com")
                 continue
             if status != 200:
                 raise ProviderError(f"{op} failed with HTTP {status}")
