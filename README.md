@@ -17,7 +17,6 @@ You'll need a computer (these steps are for a Mac), about 10 minutes to set up, 
    ```bash
    pip3 install partingclouds
    ```
-   PartingClouds isn't on PyPI yet. Until it is, use the steps under [Running from a clone](#running-from-a-clone).
 3. **Start it.** Type `partingclouds` and press Return. A setup page opens in your browser.
 4. **Follow the setup page.** It walks you through choosing where to save, adding a **PartingClouds sync** button to your bookmarks bar, signing in to [icloud.com/photos](https://www.icloud.com/photos/) and clicking that button.
 5. **Press Start, then leave it running.** Keep both browser windows and your laptop lid open until it says it has finished. A big library can take a few hours.
