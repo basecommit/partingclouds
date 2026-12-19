@@ -1,0 +1,35 @@
+name: Archive traffic
+
+# GitHub keeps only 14 days of traffic. This saves clones, views, referrers, popular
+# pages and PyPI downloads to CSV files on the traffic-data branch once a day.
+# It uses the API only and never clones the repo, so it doesn't inflate the clone count.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: traffic
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the script
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh api "repos/${{ github.repository }}/contents/.github/scripts/archive_traffic.py?ref=${{ github.sha }}"
+          -H "Accept: application/vnd.github.raw" > archive_traffic.py
+      - name: Archive
+        env:
+          REPO: ${{ github.repository }}
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DATA_BRANCH: traffic-data
+          PYPI_PACKAGE: partingclouds
+        run: python3 archive_traffic.py
