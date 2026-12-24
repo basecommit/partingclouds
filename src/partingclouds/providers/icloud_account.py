@@ -172,6 +172,22 @@ def _strip_urls(fields: dict) -> dict:
     return out
 
 
+def _record_meta(record: dict) -> dict:
+    """The record's own change markers, kept to learn whether any of them move when
+    someone comments, so unchanged items could skip their comment lookup. Only the
+    names of other top-level keys are kept, never their values."""
+    def stamp(key: str):
+        part = record.get(key)
+        return part.get("timestamp") if isinstance(part, dict) else None
+
+    return {
+        "recordChangeTag": record.get("recordChangeTag"),
+        "created": stamp("created"),
+        "modified": stamp("modified"),
+        "keys": sorted(k for k in record if k != "fields"),
+    }
+
+
 def parse_items(records: list[dict], comments_by_asset: dict[str, list | None],
                 people: dict[str, str], reused: frozenset[str] | set[str] = frozenset(),
                 ) -> tuple[list[RemoteAsset], list[str]]:
@@ -249,6 +265,7 @@ def parse_items(records: list[dict], comments_by_asset: dict[str, list | None],
             comments_status=comments_status,
             raw={
                 "resource": prefix,
+                "record": _record_meta(record),
                 "asset": _strip_urls(record.get("fields") or {}),
                 "master": _strip_urls(master.get("fields") or {}),
                 "masterRecordName": master.get("recordName"),

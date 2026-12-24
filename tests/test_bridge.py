@@ -107,6 +107,20 @@ class ParseTest(unittest.TestCase):
         assets, _ = ica.parse_items(asset_pair(1, filename="../../etc/passwd", kind=1), {"A1": []}, {})
         self.assertEqual(assets[0].filename, "passwd.jpg")
 
+    def test_record_change_markers_are_kept_without_identities(self):
+        records = asset_pair(1)
+        records[0].update({
+            "recordChangeTag": "tag7",
+            "created": {"timestamp": 1000, "userRecordName": "_owner", "deviceID": "dev"},
+            "modified": {"timestamp": 2000, "userRecordName": "_owner", "deviceID": "dev"},
+        })
+        assets, _ = ica.parse_items(records, {"A1": []}, {})
+        meta = assets[0].raw["record"]
+        self.assertEqual((meta["recordChangeTag"], meta["created"], meta["modified"]), ("tag7", 1000, 2000))
+        self.assertIn("modified", meta["keys"])
+        self.assertNotIn("_owner", json.dumps(meta))
+        self.assertNotIn("dev", json.dumps({k: v for k, v in meta.items() if k != "keys"}))
+
     def test_missing_comments_and_master_are_problems(self):
         records = asset_pair(1)[:1]  # master missing
         assets, problems = ica.parse_items(records, {"A1": None}, {})

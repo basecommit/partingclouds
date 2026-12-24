@@ -22,7 +22,7 @@ const PAGE_SIZE = 200;
 const MIN_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 1000;
 const SAVE_BATCH = 100;  // items handed to partingclouds per request
-const COMMENT_CONCURRENCY = 4;
+const COMMENT_CONCURRENCY = 8;
 // Apple takes ~70 s to list albums.
 const LIST_TIMEOUT_MS = 180000;
 const CALL_TIMEOUT_MS = 60000;
@@ -244,6 +244,8 @@ async function syncAlbum(api, album, people) {
 
       seen += assets.length;
       offset += assets.length;
+      await say(`${album.name}: listed ${seen} of ${total === null ? '?' : total}` +
+        (seen > assets.length ? ` (${assets.length} more in ${pageSecs} s)` : ` in ${pageSecs} s`));
       // Save in small batches: comments, then files, while the page's download links are fresh.
       const masters = new Map(records.filter((r) => r.recordType === 'CPLMaster').map((r) => [r.recordName, r]));
       const masterOf = (asset) => {
@@ -280,8 +282,7 @@ async function syncAlbum(api, album, people) {
         const saved = await rpc('album_items', { albumguid: guid, records: batchRecords, comments, reused });
         newFiles += (saved && saved.downloaded) || 0;
         done += batch.length;
-        await say(`${album.name}: ${done} of ${total === null ? '?' : total} checked · ${newFiles} new file${newFiles === 1 ? '' : 's'} saved` +
-          (i === 0 ? ` · ${assets.length} listed in ${pageSecs} s` : ''));
+        await say(`${album.name}: ${done} of ${total === null ? '?' : total} checked · ${newFiles} new file${newFiles === 1 ? '' : 's'} saved`);
       }
       // Each listing call costs Apple about the same whatever its size, so a big album goes
       // faster in bigger pages. Grow while full pages come back well inside the timeout.
