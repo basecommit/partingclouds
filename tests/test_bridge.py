@@ -216,6 +216,16 @@ class ServiceTest(unittest.TestCase):
         row = db.get_source(self.svc.conn, ica.PROVIDER_NAME, "G3")
         self.assertEqual((row["migration_state"], row["migration_expunge_at"]), ("1", "2026-01-01T00:00:00Z"))
 
+    def test_filter_ignores_quote_style_case_and_spacing(self):
+        albums = [album_meta("G1", "September \u201926"), album_meta("G2", "September '25"),
+                  album_meta("G3", "Grandparents\u2019  Visit")]
+        cases = {"september '26": ["G1"], "SEPTEMBER \u201925": ["G2"], "september": ["G1", "G2"],
+                 "grandparents' visit": ["G3"], "  september   '26 ": ["G1"]}
+        for typed, expected in cases.items():
+            with self.subTest(typed=typed):
+                plan = self.svc.handle("plan", {"filter": typed, "albums": albums, "full": True})
+                self.assertEqual(sorted(a["albumguid"] for a in plan["sync"]), expected)
+
     def interrupted_run(self, comments):
         """A run that read A1 and A2 (with these comments) and then the tab went silent."""
         self.svc.handle("album_begin", {"albumguid": "G1", "people": PEOPLE})

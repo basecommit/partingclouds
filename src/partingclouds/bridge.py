@@ -13,6 +13,7 @@ downloaded here, directly from Apple's content servers, while those URLs are fre
 from __future__ import annotations
 
 import threading
+import unicodedata
 from pathlib import Path
 
 from . import __version__, db
@@ -23,6 +24,16 @@ from .sync import AlbumRun, Downloader
 
 PROTOCOL_VERSION = 4  # 2: no eval; 3: webgetassets limit is a range end; 4: renamed to PartingClouds
 MIN_OS_SKIP_REASON = "needs Apple's newer shared-album protocol (clientOrgKey); not supported yet"
+
+# Apple keyboards type curly quotes, people often type straight ones: match either.
+_QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'", "\u2032": "'",
+                         "\u201c": '"', "\u201d": '"', "\u201e": '"', "\u2033": '"'})
+
+
+def _fold(text: str) -> str:
+    """Album name in a form for loose matching: quotes, case, width and spacing ignored."""
+    text = unicodedata.normalize("NFKC", text).translate(_QUOTES).casefold()
+    return " ".join(text.split())
 
 
 class BridgeError(Exception):
@@ -109,7 +120,7 @@ class BridgeService:
     def plan(self, params: dict) -> dict:
         self.caller = params.get("caller") if isinstance(params.get("caller"), dict) else None
         full = bool(params.get("full"))
-        name_filter = str(params.get("filter") or "").strip().lower()
+        name_filter = _fold(str(params.get("filter") or ""))
         sync, skipped, unchanged, not_selected = [], [], 0, 0
 
         for meta in params.get("albums") or []:
@@ -117,7 +128,7 @@ class BridgeService:
             if not guid:
                 continue
             title = meta.get("name") or "Untitled shared album"
-            if name_filter and name_filter not in title.lower():
+            if name_filter and name_filter not in _fold(title):
                 not_selected += 1  # filtered-out albums are not recorded at all
                 continue
             source_id = db.upsert_source(self.conn, ica.PROVIDER_NAME, guid, title, ica.ALBUM_URL)

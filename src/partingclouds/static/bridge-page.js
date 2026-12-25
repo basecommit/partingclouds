@@ -210,6 +210,9 @@ function describe(method, params, reply) {
     log(message);
     status(message);
     for (const s of result.skipped) log(`  skipped ${s.title}: ${s.reason}`);
+    if (!result.sync.length && !result.unchanged && !result.skipped.length && result.not_selected && params.filter) {
+      log(`No album name contains "${params.filter}". Check the spelling in the "Only albums whose name contains" box, or clear it to sync everything.`);
+    }
   } else if (method === 'album_end') {
     recordAlbumResult(result);
   } else if (method === 'done') {
